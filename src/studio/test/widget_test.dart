@@ -915,15 +915,6 @@ void main() {
     );
     expect(
       const Bucket(
-        name: 'qtcloud-course-admin',
-        region: 'cn-hangzhou',
-        storageClass: 'Standard',
-        createdAt: '2026-08-23',
-      ).category,
-      'Studio',
-    );
-    expect(
-      const Bucket(
         name: 'qtcloud-learn-data',
         region: 'cn-hangzhou',
         storageClass: 'Standard',

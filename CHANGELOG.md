@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed
+- 资产清单同步产品站桶改名：`qtcloud-course-admin` → `qtcloud-course-site`（命名对齐 `{产品线}-{用途}` 规律），清单桶名替换，并移除已删除旧名的 legacy 分类映射与对应用例（新名按 `-site` 后缀归 Site 类）
 - 契约移除 `qtbusiness-site`（旧商务站下线，域名 `business.quanttide.com` 与桶一并删除）：OSS 桶登记 34 → 33，Site 类 6 → 5
 - 契约移除 `qtaccount-studio`（量潮账号中心下线，桶已删除）：OSS 桶登记 35 → 34，Studio 类 18 → 17
 - 删除 `TODO.md`（2026-10-21 复核判定内容过时）。原列未完成项的处置：0.1.2 未发布（最新 tag `v0.1.1`，本段即其变更来源）；`GET /auth/login` 仍是未配置占位，平台 SSO 未接入；`tmp-playwright/` 已不存在，其验收意图由 `docs/qa/phase-five-online-acceptance.md` 承载；制品迁移评估、域名策略、凭证迁移（RAM 角色/KMS）三项随文件撤下，需要时按新条目重提

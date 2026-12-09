@@ -441,7 +441,6 @@ bool isMetadataOnlyBucket(String bucketName) {
 
 const Map<String, String> legacyBucketCategories = {
   'qtcloud-learn-admin': 'Studio',
-  'qtcloud-course-admin': 'Studio',
   'qtcloud-learn-data': 'Private',
   'qtcloud-secret-data': 'Private',
   'quanttide-terraform-state': 'Private',

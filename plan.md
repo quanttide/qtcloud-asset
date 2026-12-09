@@ -105,7 +105,7 @@ Provider 发布包暂不放入 Studio 桶。
 - `asset.quanttide.com`：DNS CNAME 为 `asset.quanttide.com.w.kunlunaq.com`；阿里云 CDN 状态为 `online`，源站为 `qtcloud-asset.oss-cn-hangzhou.aliyuncs.com`，HTTPS 已开启；访问首页返回 200。
 - `asset.cloud.quanttide.com`：DNS 查询结果为不存在，CDN 查询无记录，HTTPS 访问失败；未发现可记录的 CDN 刷新任务号。
 - Provider：`https://api.quanttide.com/qtcloud-asset/health` 和 `/buckets` 均返回 200；当前网关 CORS 返回 `Access-Control-Allow-Origin: *`，尚未按新正式域名收紧。
-- 资产清单：Provider 当前返回 47 个 OSS 桶；`.quanttide/asset/contract.yaml` 显式登记 35 个桶名，线上多出的 12 个桶为 `qtclass-site`、`qtclass-video`、`qtcloud-agent-site`、`qtcloud-agent-studio`、`qtcloud-asset`、`qtcloud-asset-studio`、`qtcloud-course-admin`、`qtcloud-execute-provider`、`qtcloud-execute-site`、`qtcrowd-site`、`qtfiction-site`、`qtmedia-site`。
+- 资产清单：Provider 当前返回 47 个 OSS 桶；`.quanttide/asset/contract.yaml` 显式登记 35 个桶名，线上多出的 12 个桶为 `qtclass-site`、`qtclass-video`、`qtcloud-agent-site`、`qtcloud-agent-studio`、`qtcloud-asset`、`qtcloud-asset-studio`、`qtcloud-course-site`、`qtcloud-execute-provider`、`qtcloud-execute-site`、`qtcrowd-site`、`qtfiction-site`、`qtmedia-site`。
 
 阶段一后续阻断项：
 
