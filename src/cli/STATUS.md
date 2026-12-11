@@ -3,12 +3,13 @@
 > 更新日期：2026-12-11
 > 位置：`src/cli/`
 > 技术栈：Rust (cargo)
-> 最新版本：v0.1.0-alpha.2 (2026-07-30)
+> 最新版本：v0.1.0-alpha.3 (2026-12-11)
 
 ## 版本历史
 
 | 版本 | 日期 | 内容 |
 |------|------|------|
+| v0.1.0-alpha.3 | 2026-12-11 | 新增 `maintain` 子命令（契约对账）；契约 `AssetConfig` 补 path 等字段；版本收敛到 Cargo.toml；新增 release-cli 流水线 |
 | v0.1.0-alpha.2 | 2026-07-30 | Rust 全量重写（替换 Python）：run/scan/validate/config/version 五命令，56 测试 |
 | v0.1.0-alpha.1 | 2026-04-28 | CLI 重构，支持 alpha 预发布阶段 |
 | v0.0.1 | 2026-04-17 | 初始版本（Python），基础归档工作流 |

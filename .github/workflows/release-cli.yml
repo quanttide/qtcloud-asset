@@ -1,0 +1,144 @@
+# 发布 CLI：推送 tag（cli/*，如 cli/v0.1.0-alpha.3）时：
+#   check → quality-gates → build-binaries（五平台矩阵）→ upload-release-assets
+#
+# 资产名与 src/cli/README.md 的下载表一一对应，改这里也要改那张表。
+# 版本唯一事实源是 src/cli/Cargo.toml，tag 必须与它一致，check 段会拦。
+
+name: release-cli
+
+on:
+  push:
+    tags:
+      - 'cli/*'
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/cli
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: tag 与 Cargo.toml 版本必须一致
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#cli/v}"
+          CARGO_VERSION="$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)"
+          echo "tag=${TAG_VERSION} cargo=${CARGO_VERSION}"
+          if [ "$TAG_VERSION" != "$CARGO_VERSION" ]; then
+            echo "tag 里的版本与 Cargo.toml 不一致：tag=${TAG_VERSION} cargo=${CARGO_VERSION}" >&2
+            exit 1
+          fi
+
+      - name: CHANGELOG 必须有对应版本节
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#cli/v}"
+          if ! grep -q "## \[${TAG_VERSION}\]" CHANGELOG.md; then
+            echo "CHANGELOG.md 缺少 ## [${TAG_VERSION}] 一节" >&2
+            exit 1
+          fi
+
+  quality-gates:
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/cli
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt, clippy
+      - name: format
+        run: cargo fmt --check
+      - name: test
+        run: cargo test --locked
+      - name: clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+  build-binaries:
+    needs: quality-gates
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: qtcloud-asset-x86_64-unknown-linux-gnu.tar.gz
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            asset: qtcloud-asset-aarch64-unknown-linux-gnu.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: qtcloud-asset-aarch64-apple-darwin.tar.gz
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset: qtcloud-asset-x86_64-apple-darwin.tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: qtcloud-asset-x86_64-pc-windows-msvc.tar.gz
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: src/cli
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: ${{ matrix.target }}
+
+      - name: 交叉工具链（仅 linux aarch64）
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> "$GITHUB_ENV"
+
+      - name: build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: 打包成 tar.gz（与 README 下载表一致）
+        shell: bash
+        run: |
+          BIN="qtcloud-asset"
+          case "${{ matrix.target }}" in
+            *windows*) BIN="qtcloud-asset.exe" ;;
+          esac
+          tar -czf "${{ matrix.asset }}" -C "target/${{ matrix.target }}/release" "$BIN"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ matrix.asset }}
+          path: src/cli/${{ matrix.asset }}
+
+  upload-release-assets:
+    needs: [check, build-binaries]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: 建 Release（预发布自动标 prerelease）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+          case "$TAG" in
+            *-alpha.*|*-beta.*|*-rc.*)
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease
+              ;;
+          esac
+
+      - name: 上传二进制
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" release-assets/*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber

@@ -1,8 +1,8 @@
 use clap::{Parser, Subcommand};
 use qtcloud_asset::{contract, file_op, maintain, oss_cmd, render, scanner, validate, workflow};
 
-const VERSION: &str = "0.1.0";
-const STAGE: &str = "alpha";
+/// 版本唯一事实源在 Cargo.toml：tag、二进制自报、契约都跟着它走。
+const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Parser)]
 #[command(
@@ -90,7 +90,10 @@ fn main() -> anyhow::Result<()> {
 
 fn execute_version() {
     println!("qtcloud-asset-cli v{VERSION}");
-    println!("阶段: {STAGE}");
+    // 预发布阶段从版本串里取（0.1.0-alpha.3 → alpha.3），正式版不显示这一行
+    if let Some((_, stage)) = VERSION.split_once('-') {
+        println!("阶段: {stage}");
+    }
 }
 
 fn execute_run(args: RunArgs) -> anyhow::Result<()> {
