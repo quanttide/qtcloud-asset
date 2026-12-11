@@ -1,6 +1,6 @@
 # CLI 状态报告
 
-> 更新日期：2026-08-16
+> 更新日期：2026-12-11
 > 位置：`src/cli/`
 > 技术栈：Rust (cargo)
 > 最新版本：v0.1.0-alpha.2 (2026-07-30)
@@ -15,8 +15,8 @@
 
 ## 当前状态
 
-- 五命令已实现：`run`（归档工作流）、`scan`（资产扫描）、`validate`（声明式策略验证）、`config`（契约配置）、`version`
-- 56 个自动化测试（31 单元 + 25 集成）
+- 六命令已实现：`run`（归档工作流）、`scan`（资产扫描）、`validate`（声明式策略验证）、`maintain`（按契约对账资产目录）、`config`（契约配置）、`version`
+- 76 个自动化测试（48 单元 + 28 集成，2026-12-11 实测）
 - 支持 `--json` 输出、dry-run、回滚、空目录清理
 - 参考实现 `examples/asset-cli/`（自 qtadmin 迁移）：archive/quality/status 三命令
 

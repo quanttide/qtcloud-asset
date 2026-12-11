@@ -1,5 +1,5 @@
 use clap::{Parser, Subcommand};
-use qtcloud_asset::{contract, file_op, oss_cmd, render, scanner, validate, workflow};
+use qtcloud_asset::{contract, file_op, maintain, oss_cmd, render, scanner, validate, workflow};
 
 const VERSION: &str = "0.1.0";
 const STAGE: &str = "alpha";
@@ -23,6 +23,8 @@ enum Command {
     Scan(scanner::ScanArgs),
     /// 验证资产是否符合契约要求
     Validate(validate::ValidateArgs),
+    /// 按契约对账资产目录：缺的建、空的清、未登记的报
+    Maintain(maintain::MaintainArgs),
     /// 查看契约配置
     Config(ConfigArgs),
     /// 管理 OSS 对象存储（复用 Provider 接口）
@@ -76,6 +78,7 @@ fn main() -> anyhow::Result<()> {
         Command::Run(args) => execute_run(args),
         Command::Scan(args) => scanner::execute(args),
         Command::Validate(args) => validate::execute(args),
+        Command::Maintain(args) => maintain::execute(args),
         Command::Config(args) => execute_config(args),
         Command::Oss(cmd) => oss_cmd::execute(cmd),
         Command::Version => {

@@ -519,3 +519,67 @@ fn test_cli_pattern_override() {
     // 无匹配 .txt 文件，但工作流应仍成功
     assert!(stdout.contains("完成"));
 }
+
+// ── maintain 测试 ──
+
+/// 契约登记 docs/brd 与 docs/prd；实际只有 prd，brd 缺失
+fn setup_maintain_project() -> (tempfile::TempDir, std::path::PathBuf) {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("project");
+    std::fs::create_dir_all(root.join(".quanttide/asset")).unwrap();
+    let mut f = std::fs::File::create(root.join(".quanttide/asset/contract.yaml")).unwrap();
+    writeln!(
+        f,
+        "assets:\n  brd:\n    type: docs\n    path: docs/brd\n  prd:\n    type: docs\n    path: docs/prd\n"
+    )
+    .unwrap();
+    drop(f);
+    std::fs::create_dir_all(root.join("docs/prd")).unwrap();
+    std::fs::write(root.join("docs/prd/a.md"), "# 甲").unwrap();
+    (tmp, root)
+}
+
+#[test]
+fn test_cli_maintain_reports_without_touching() {
+    let (_tmp, root) = setup_maintain_project();
+
+    let output = Command::new(cli_binary())
+        .args(["maintain"])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    // 有差异未处理，退出码 1
+    assert!(!output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("缺失目录 1"), "stdout: {stdout}");
+    // 默认只对账，不建目录
+    assert!(!root.join("docs/brd").exists());
+}
+
+#[test]
+fn test_cli_maintain_apply_creates_dirs() {
+    let (_tmp, root) = setup_maintain_project();
+
+    let output = Command::new(cli_binary())
+        .args(["maintain", "--apply"])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert!(root.join("docs/brd").is_dir());
+}
+
+#[test]
+fn test_cli_maintain_json() {
+    let (_tmp, root) = setup_maintain_project();
+
+    let output = Command::new(cli_binary())
+        .args(["maintain", "--json"])
+        .current_dir(&root)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let value: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(value["plan"]["missing"][0], "docs/brd");
+    assert_eq!(value["pending"], 1);
+}

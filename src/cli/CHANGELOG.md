@@ -4,6 +4,8 @@
 
 ### 变更
 
+- 新增 `maintain` 子命令：按契约 `assets[].path` 对账资产目录，报缺失 / 未登记 / 空目录三类差异；默认只对账，`--apply` 建目录、`--prune-empty` 清空目录，支持 `--json`
+- 契约的 `AssetConfig` 补齐 `title` / `category` / `path` / `description` 四个字段（此前 `path` 被解析后丢弃，`maintain` 无从对账）
 - 新增 `oss` 子命令（list / ls / url），复用 Provider 的只读接口管理 OSS 对象存储
 
 ## [0.1.0-alpha.2] - 2026-07-30

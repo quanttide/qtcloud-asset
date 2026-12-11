@@ -37,6 +37,7 @@ Commands:
   run       一键执行资产管理工作流（归档）
   scan      扫描目录，列出所有资产
   validate  验证资产是否符合契约要求
+  maintain  按契约对账资产目录：缺的建、空的清、未登记的报
   config    查看契约配置
   oss       管理 OSS 对象存储（复用 Provider 接口）
   version   显示版本和预发布阶段
@@ -94,6 +95,31 @@ qtcloud-asset validate -c ./contract.yaml
 # JSON 格式输出
 qtcloud-asset validate --json
 ```
+
+### maintain — 资产结构维护
+
+按契约的 `assets[].path` 对账仓库目录，只做三件事：契约登记了但目录不在（缺失）、契约声明过的父目录下出现未登记子目录（未登记）、登记过的资产目录里的空目录（空目录）。
+
+默认只对账、不改动文件系统；有待办时退出码 1，与 `validate` 一致，可直接进 CI。
+
+```bash
+# 只对账（默认，不动盘）
+qtcloud-asset maintain
+
+# 建缺失目录
+qtcloud-asset maintain --apply
+
+# 建缺失目录并清掉空目录
+qtcloud-asset maintain --apply --prune-empty
+
+# JSON 格式输出
+qtcloud-asset maintain --json
+
+# 指定契约根（默认从当前目录向上查找）
+qtcloud-asset maintain --root /path/to/repo
+```
+
+对账规则的两处例外：`oss://` 这类远端资产路径不参与目录对账；某个资产目录自己就是另一个资产的父目录时（如 `src/cli` 登记为 `cli_docs`），它的子目录归更深层的资产管，不再逐个要求登记。构建产物与缓存目录（`target`、`node_modules`、`dist`、`build` 等）一律不进入扫描。
 
 ### config — 查看契约
 

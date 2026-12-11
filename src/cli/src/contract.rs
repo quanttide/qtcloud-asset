@@ -23,6 +23,18 @@ pub struct AssetConfig {
     pub r#type: String,
     #[serde(default)]
     pub provider: String,
+    /// 资产标题（人看的名字）
+    #[serde(default)]
+    pub title: String,
+    /// 资产分类（契约内分类名，如 brd、prd）
+    #[serde(default)]
+    pub category: String,
+    /// 资产在仓里的相对路径；`maintain` 按它对账
+    #[serde(default)]
+    pub path: String,
+    /// 这一位置收什么
+    #[serde(default)]
+    pub description: String,
     #[serde(default)]
     pub metadata: HashMap<String, serde_yaml::Value>,
 }
